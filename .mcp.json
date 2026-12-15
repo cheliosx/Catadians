@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cocos-catstar-183cd2": {
+      "type": "http",
+      "url": "http://127.0.0.1:29214/mcp/project/183cd26ea43bbd1cf93a284a/"
+    }
+  }
+}

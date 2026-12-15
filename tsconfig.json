@@ -4,6 +4,8 @@
 
   "compilerOptions": {
     "strict": false,
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+    /* 覆盖 temp/tsconfig.cocos.json 中被弃用的 "moduleResolution": "node"（node10） */
+    "moduleResolution": "bundler"
   }
 }

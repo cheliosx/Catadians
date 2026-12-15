@@ -1,0 +1,33 @@
+{
+  "host": "127.0.0.1",
+  "port": 29214,
+  "portMode": "project",
+  "clientConfigEntries": {
+    "claude_code": {
+      "serverName": "cocos-catstar-183cd2",
+      "url": "http://127.0.0.1:29214/mcp/project/183cd26ea43bbd1cf93a284a/",
+      "configPath": "C:\\Users\\PC\\.claude.json",
+      "projectIdentity": "183cd26ea43bbd1cf93a284a"
+    },
+    "codebuddy": {
+      "serverName": "cocos-catstar-183cd2",
+      "url": "http://127.0.0.1:29214/mcp/project/183cd26ea43bbd1cf93a284a/",
+      "configPath": "E:\\catstar\\.mcp.json",
+      "projectIdentity": "183cd26ea43bbd1cf93a284a"
+    }
+  },
+  "toolProfile": "full",
+  "enabledTools": [],
+  "disabledTools": [],
+  "enabledToolCategories": [],
+  "disabledToolCategories": [],
+  "enableSessions": false,
+  "enableConsoleLogging": true,
+  "executeJavascriptSafetyChecks": true,
+  "autostart": true,
+  "maxInteractionLogEntries": 50,
+  "lastClientTargetId": "codebuddy",
+  "activeToolProfileName": "",
+  "savedToolProfiles": [],
+  "language": "auto"
+}
