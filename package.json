@@ -1,0 +1,11 @@
+{
+  "name": "catstar",
+  "uuid": "7b1e03a4-2f19-4a2c-9e3f-5d1a2f0c4c11",
+  "creator": {
+    "version": "3.8.7"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

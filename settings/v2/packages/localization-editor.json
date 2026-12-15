@@ -1,0 +1,16 @@
+{
+  "__version__": "1.0.2",
+  "L10nEnable": true,
+  "ProjectConfig": {
+    "localLanguage": "zh-Hans",
+    "scanOptions": [
+      {
+        "dirs": [
+          "l10n\\texture"
+        ],
+        "extNames": [],
+        "excludes": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+# Cocos Creator
+library/
+temp/
+local/
+build/
+profiles/
+
+# Node
+node_modules/
+
+# 仿真编译产物 / 导表中间产物
+sim/dist/
+表格管理/导出/
+
+# 表格临时文件
+~$*
+
+# 工具/工作区本地文件
+.workbuddy/
+.DS_Store
+Thumbs.db
+*.log

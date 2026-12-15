@@ -1,0 +1,3 @@
+[submodule "tools/ExcelToGame"]
+	path = tools/ExcelToGame
+	url = https://github.com/cheliosx/ExcelToGame.git
