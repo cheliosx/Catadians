@@ -22,9 +22,27 @@
 
 ```
 assets/
-  excel/                      ExcelToGame 导出的运行时 JSON（生成物）
+  excel/                      ExcelToGame 导出的运行时 JSON（生成物，已设为 Asset Bundle：excel）
+  resources/                  resources Bundle（界面预制体，功能模块表 path 对应此处相对路径）
+    view/
+      home/home_view.prefab            主界面占位（HomeView，功能模块 101，单例）
+      fight/fight_view.prefab          战斗界面占位（FightView，功能模块 102）
+      common/common_tips_view.prefab   通用弹窗占位（TipsView，功能模块 103，顶层浮窗 Spine=1）
+  scene/Main.scene            Main 场景（Canvas/Camera + layer0/layer1/layerSys + Loading/ShortLoading + ViewManage + Main）
   script/
+    Main.ts                   主场景入口：分辨率适配 → 载入配置 → ViewManage 打开主界面
     excel/                    ExcelToGame 导出的 TS 读取层（生成物，禁手改）
+    global/
+      G.ts                    全局入口（_G：excel / viewManage / halfWidth / halfHeight）
+      R.ts                    资源管理（_R.instantiatePrefab）+ RFunctionId 功能 id 枚举
+      ExcelDataEx.ts          从 bundle excel 载入全部 JSON 表格与 zh-Hans 多语言
+    view/
+      ViewObject.ts           窗口基类（show/close/单例缓存/父界面返回/事件回调）
+      ViewManage.ts           窗口管理器（按功能模块表 id 加载、置顶、关闭、缓存单例、加载遮罩）
+      LongLoadView.ts         长加载进度条界面（代码构建占位）
+      ShortLoadView.ts        短暂加载遮罩（代码构建占位）
+      HomeView.ts / FightView.ts / TipsView.ts   占位视图（ViewObject 子类）
+      ViewUiUtil.ts           占位 UI 构建工具（Graphics + Label + Button）
     fight/
       core/                   纯逻辑层（零 Cocos 依赖）：
         math/Vec2.ts
@@ -72,7 +90,9 @@ tools/
   ExcelToGame/                表格导出工具（git submodule）
   export-excel.mjs            一键导表：xlsx → JSON + TS → assets
 表格管理/
-  数值表/                     策划表格（*.xlsx，当前含工具自带 example 样例）
+  数值表/                     策划表格（*.xlsx）
+    G_功能模块[function].xlsx  功能模块表（功能模块 / 主界面入口 / 功能预告）
+    example[表格示例].xlsx     工具自带样例
 settings/                     Cocos Creator 3.8.7 工程设置（设计分辨率 750×1334 竖屏）
 ```
 
@@ -111,7 +131,35 @@ node tools/export-excel.mjs
 
 **以后接 Spine**：新增 `SpineUnitRenderer implements IUnitRenderer`，替换 `FightStage.createView()` 即可，逻辑层与同步流程不变。
 
-### 4. 登录 / 平台能力（JavaGameService）
+### 4. 场景管理与 Main 场景
+
+参考 card_client 的 `ViewManage` / `ViewObject` 实现，界面由功能模块表 `G_功能模块[function].xlsx` 驱动：
+
+```
+启动流程：
+  Main.onLoad  → 绑定 _G.viewManage、计算半屏尺寸、按 750×1334 设置适配策略
+  Main.start   → ViewManage.startLongLoad() → _G.load()（ExcelDataEx 从 bundle "excel" 载入全部 JSON）
+               → ViewManage.showViewObject(RFunctionId.home_view)   // 101
+               → 查 _G.excel.function.functionEntityMap.findById(101) 得 path / instance / Spine ...
+               → _R.instantiatePrefab("view/home/home_view", layer0)
+               → node.getComponent(ViewObject) 注入 viewManage，homeView.show()
+```
+
+- `ViewObject`：挂在每个界面预制体根节点上；`show(prev?)` 可选隐藏上一界面，`close()` 恢复上一界面并按 `instance` 决定移除父节点（单例缓存）或销毁节点；`getViewName()` 供按名称查找。
+- `ViewManage`（挂在 Main 场景 Canvas 上）：`showViewObject(id)` 挂 `layer0`，`showTopViewObject(id)` 挂 `layer1` 顶层浮窗；提供 `getTopView / getViewByName / getViewByPath / closeAllViewOnCurrView / closeAllViewBottomCurrView / getMountedTopViewNode / clearAllViewObjects`；`Spine=1` 时对界面第二个子节点播放弹跳缩放动效。
+- `Main.scene`：`Canvas`（UITransform / Canvas / ViewManage / Main）+ `Camera`（2D 正交）+ `layer0` / `layer1` / `layerSys` + `Loading`（LongLoadView）/ `ShortLoading`（ShortLoadView）。
+- 功能模块表（`功能模块` 页签，主建表）：`id`（功能 id，每个新系统 +100）、`name`、`path`（resources 下预制体路径，不带扩展名）、`load`（是否预加载）、`instance`（1=单例全局缓存）、`open` / `otherOpen`（解锁条件预留）、`show`、`openTips`、`Spine`（1=通用弹窗缩放缓动）。同时保留 `主界面入口`（entrance）与 `功能预告`（foreshow）页签供后续系统使用。
+- 导出后 `assets/excel` 作为 Asset Bundle（`assets/excel.meta` 的 `userData.isBundle = true`），`ExcelDataEx` 加载 bundle 后调用生成的 `ExcelData.init(tableName, json)`。
+
+**新增界面步骤**
+
+1. 在 `assets/resources/view/...` 创建 Prefab，根节点挂继承 `ViewObject` 的脚本并重写 `getViewName()`；
+2. 在 `表格管理/数值表/G_功能模块[function].xlsx` 的 `功能模块` 页签加一行（`id / path / load / instance / Spine ...`），执行 `node tools/export-excel.mjs`；
+3. 在 `assets/script/global/R.ts` 的 `RFunctionId` 登记 id，业务脚本调用 `_G.viewManage.showViewObject(RFunctionId.xxx)`（或 `showTopViewObject`），关闭调 `view.close()`。
+
+**打开方式**：在 Cocos Creator 中打开 `assets/scene/Main.scene` 运行预览，控制台应输出 `[Main] 配置数据载入完成` 与 `[Main] 进入主界面完成: home_view`；主界面可进入战斗界面（102）返回、打开/关闭通用弹窗（103）。
+
+### 5. 登录 / 平台能力（JavaGameService）
 
 SDK 位于 `extensions/catstar-sdk/assets`（作为 Cocos 扩展由 `extensions/catstar-sdk/package.json` 声明 `asset-db.mount ./assets`，编辑器打开后挂载为 `db://catstar-sdk/*`；业务脚本用相对路径引入，例如 `assets/script/Main.ts` 中 `import { sdk } from "../../extensions/catstar-sdk/assets"`）。设计参考 card_client 的 `extensions/bigbluesdk`（`PEApi` 定义统一能力 + `H5Api` / `WeChatGameApi` 等子类实现 + `BigBlueSdk` 按环境装配），协议对齐开源服务端 [JavaGameService](https://github.com/cheliosx/JavaGameService)。
 
@@ -206,6 +254,7 @@ customSdk.api; // 当前平台实例（H5Api / WeChatGameApi / DouyinGameApi）
 - **逻辑与显示分离**：`fight/core/**` 零 `cc` 依赖、零 excel 依赖；`fight/view/**` 只读逻辑字段并调用 `sim.update(dt)`。逻辑事件（`ADD/REMOVE/DAMAGE/DEAD/ATTACK`）只做数据通知。
 - **AI 状态机**：参考 card_client 范式 —— `StateMachine` + `State` + `FStateArgs` 类型表 + `FAI`。状态：`IDLE / MOVE / ATTACK / HIT / STUN / DEAD`；单位行为差异由 `UnitStats` 数据字段表达（`canChase`、`alertRange`、`moveGoal` 等），不再堆 if/else、不再按种类写 AI 子类。
 - **核心保真**：AStar、RVO2 算法逻辑未改；`Vec2.length()` 保留旧实现 5 位小数口径；`GridMap` 保留旧 `FMap` 的网格换算、寻路缓存、同帧限流与建筑占位语义。
+- **场景管理**：界面开关全部走功能模块表 `G_功能模块[function]` 的 id → `path` 映射，`ViewManage` / `ViewObject` 与 card_client 同构；新增界面只需加表行 + 放 `assets/resources` 预制体 + 登记 `RFunctionId`。
 - **已知备注**：旧 `FMap.addObstacle` 只更新建筑占位图、不更新 `aStar`（城墙不阻挡寻路）；本仓库保持原行为，若玩法需要城墙阻挡怪物寻路，再同步 `aStar.updateObstacle`。
 
 ---

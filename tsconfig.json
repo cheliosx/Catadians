@@ -5,7 +5,9 @@
   "compilerOptions": {
     "strict": false,
     "allowSyntheticDefaultImports": true,
-    /* 覆盖 temp/tsconfig.cocos.json 中被弃用的 "moduleResolution": "node"（node10） */
-    "moduleResolution": "bundler"
+    /* 覆盖 temp/tsconfig.cocos.json 中被弃用的 "moduleResolution": "node"（node10）；
+       Creator 3.8.7 内置 TypeScript 4.9 不识别 bundler，这里用 NodeNext（TS 4.7+ / 6.x / 7.x 均可） */
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext"
   }
 }

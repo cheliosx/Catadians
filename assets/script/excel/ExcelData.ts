@@ -1,5 +1,6 @@
 import { _lang } from "./_language";
 import { _example } from "./_example";
+import { _function } from "./_function";
 
 /***
 * 该文件由工具自动生成，请勿手动修改
@@ -14,10 +15,12 @@ export class ExcelData {
     protected _langCode: string = "zh-Hans";
 
     protected readonly _example: _example = new _example();
+    protected readonly _function: _function = new _function();
 
     /** 文件名 -> 数据入口 */
     protected readonly _files: Record<string, ITableContainer> = {
         example: this._example,
+        function: this._function,
     };
 
     /**
@@ -50,6 +53,10 @@ export class ExcelData {
 
     public get example(): _example {
         return this._example;
+    }
+
+    public get function(): _function {
+        return this._function;
     }
 }
 

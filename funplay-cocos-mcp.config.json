@@ -21,7 +21,7 @@
   "disabledTools": [],
   "enabledToolCategories": [],
   "disabledToolCategories": [],
-  "enableSessions": false,
+  "enableSessions": true,
   "enableConsoleLogging": true,
   "executeJavascriptSafetyChecks": true,
   "autostart": true,
