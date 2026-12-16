@@ -39,8 +39,34 @@ assets/
         IUnitRenderer.ts      渲染接口（后续 Spine 实现它即可）
         BlockUnitRenderer.ts  色块 + 血条 + 文字（名字/血量/状态）
         FightStage.ts         绑定 FSimulator，每帧同步逻辑 → 视图
+extensions/
+  catstar-sdk/                猫星人客户端 SDK（Cocos 扩展，asset-db 挂载 ./assets → db://catstar-sdk/*）
+    package.json              扩展清单：contributions.asset-db.mount ./assets
+    assets/                   SDK 源码（对接 JavaGameService 登录服）
+      core/                   纯逻辑层（零 Cocos 依赖）：
+        LoginTypes.ts         协议类型 / 错误码 / 渠道 / 充值订单 / 广告结果
+        Sha256.ts             纯 TS SHA-256 与 HMAC-SHA256（不依赖 crypto，全平台可用）
+        Signer.ts             X-Access-Id / X-Timestamp / X-Nonce / X-Sign 签名头
+        HttpTransport.ts      HTTP 传输抽象 + XMLHttpRequest 实现
+        HttpClient.ts         JSON 请求 / 统一响应解析 / 自动签名
+        LoginApi.ts           登录服各接口封装（config/login/register/me/refresh/logout）
+        SessionStore.ts       会话持久化（accessId + secret + expiresAt）与设备标识
+        EnvDetect.ts          运行环境 → 登录方式（password / wechat_mini / douyin_mini）
+        LoginClient.ts        通用认证客户端（配置 / 会话 / 登录接口 / 签名接口）
+        PlatformApi.ts        IPlatformApi 抽象接口 + PlatformApi 抽象基类（登录/充值/看广告/埋点）
+      platform/               各平台实现（均继承 PlatformApi，各自实现平台能力）：
+        H5Api.ts              测试环境 / Web：弹账号密码界面；充值/看广告为联调模拟实现
+        WeChatGameApi.ts      微信小游戏：wx.login / wx 激励视频 / wx 埋点；充值占位
+        DouyinGameApi.ts      抖音小游戏：tt.login / tt 激励视频 / tt 埋点；充值占位
+        MiniGameAuth.ts       wx.login / tt.login 授权 code
+      view/
+        LoginPanel.ts         测试环境账号密码登录界面（代码构建的占位 UI，需场景内有 Canvas）
+      Sdk.ts                  装配层：按运行环境创建 H5Api / WeChatGameApi / DouyinGameApi 实例 + 全局 sdk
+      index.ts                SDK 统一出口
+  funplay-cocos-mcp/          Cocos Creator MCP 扩展
 sim/                          纯 Node 仿真验证脚本（不依赖 Cocos）
-  verify.ts
+  verify.ts                   战斗逻辑 59 项断言
+  sdk-verify.ts               SDK 断言（含本地假 JavaGameService 服务）
   tsconfig.json
 tools/
   ExcelToGame/                表格导出工具（git submodule）
@@ -59,9 +85,10 @@ settings/                     Cocos Creator 3.8.7 工程设置（设计分辨率
 ```bash
 tsc -p sim/tsconfig.json
 node sim/dist/sim/verify.js
+node sim/dist/sim/sdk-verify.js
 ```
 
-预期：`PASS 59 / FAIL 0`。覆盖 A*、GridMap、RVO2 避让、状态机全流程（MOVE→ATTACK→DEAD）、眩晕/受击/死亡打断规则、障碍绕行、固定步长帧率无关性、两次运行确定性一致。
+预期：`verify.js` 输出 `PASS 59 / FAIL 0`，覆盖 A*、GridMap、RVO2 避让、状态机全流程（MOVE→ATTACK→DEAD）、眩晕/受击/死亡打断规则、障碍绕行、固定步长帧率无关性、两次运行确定性一致；`sdk-verify.js` 输出 `PASS 148 / FAIL 0`，覆盖 SHA-256/HMAC 与签名头、环境判定、配置下发、H5Api/WeChatGameApi/DouyinGameApi 登录、`me`/`refresh`/`logout` 签名接口、会话持久化、各平台充值/看广告/埋点差异（含假 `wx`/`tt` 的激励视频完成/中断/报错/重试/配置广告位）及各类网络异常。
 
 ### 2. 导表（ExcelToGame）
 
@@ -83,6 +110,94 @@ node tools/export-excel.mjs
 显示层当前是占位实现：在 Canvas 下建节点挂 `FightStage`，用入口脚本构造 `FSimulator` 并 `stage.bind(sim)` 即可看到色块 + 文字（`BlockUnitRenderer`）。入口示例代码见《猫星人-工程梳理与重构方案.md》§4.2。
 
 **以后接 Spine**：新增 `SpineUnitRenderer implements IUnitRenderer`，替换 `FightStage.createView()` 即可，逻辑层与同步流程不变。
+
+### 4. 登录 / 平台能力（JavaGameService）
+
+SDK 位于 `extensions/catstar-sdk/assets`（作为 Cocos 扩展由 `extensions/catstar-sdk/package.json` 声明 `asset-db.mount ./assets`，编辑器打开后挂载为 `db://catstar-sdk/*`；业务脚本用相对路径引入，例如 `assets/script/Main.ts` 中 `import { sdk } from "../../extensions/catstar-sdk/assets"`）。设计参考 card_client 的 `extensions/bigbluesdk`（`PEApi` 定义统一能力 + `H5Api` / `WeChatGameApi` 等子类实现 + `BigBlueSdk` 按环境装配），协议对齐开源服务端 [JavaGameService](https://github.com/cheliosx/JavaGameService)。
+
+**整体结构**
+
+```
+IPlatformApi（抽象接口：login / pay / preloadRewardedVideoAd / showRewardedVideoAd / reportEvent / me / refresh / logout ...）
+   ▲
+PlatformApi（抽象基类：统一实现配置、会话、签名接口；login() 模板方法 = 先取 /api/client/config → performLogin()）
+   ├─ H5Api             测试环境 / Web：弹出账号密码登录界面；充值、看广告为联调模拟实现
+   ├─ WeChatGameApi     微信小游戏：wx.login code → /api/auth/login/wechat；wx 激励视频；wx 埋点
+   └─ DouyinGameApi     抖音小游戏：tt.login code → /api/auth/login/douyin；tt 激励视频；tt 埋点
+   ▲
+Sdk（Cocos 入口）：根据当前环境 new 出对应平台实例，对外只暴露统一接口；全局单例 sdk
+```
+
+**登录流程**
+
+1. 先请求 `POST /api/client/config`（携带 `channel` / `platform` / `appVersion` / `deviceId`，可选 `promoCode` / `promoChannel`），拿到 `serverDomain` 与 `config`。
+   `serverDomain` 非空时，后续登录/认证请求自动切换到该域名；为空则回退起始登录服地址（默认 `http://127.0.0.1:8081`，可用 `bootstrapUrl` 或 `resolveBaseUrl` 覆盖）。
+2. `Sdk` 按当前环境选择平台实例（均实现 `IPlatformApi`）：
+   | 当前环境 | 平台实例 | 登录方式 | 登录接口 |
+   | --- | --- | --- | --- |
+   | 测试环境（`DEV`：编辑器/浏览器预览、调试包） | `H5Api` | 弹出账号密码登录界面 `LoginPanel` | `POST /api/auth/login/password`、`POST /api/auth/register` |
+   | 微信小游戏构建 | `WeChatGameApi` | `wx.login` 取 code 后登录 | `POST /api/auth/login/wechat` |
+   | 抖音小游戏构建 | `DouyinGameApi` | `tt.login` 取 code 后登录 | `POST /api/auth/login/douyin` |
+   | 其他（Web / 桌面等非小游戏） | `H5Api` | 账号密码登录界面 | 同测试环境 |
+3. 登录成功保存会话（`accessId` / `secret` / `expiresAt` 等）到 `sys.localStorage`；后续需要登录态的接口（`/api/auth/me`、`/api/auth/refresh`、`/api/auth/logout`）自动附加 `X-Access-Id` / `X-Timestamp` / `X-Nonce` / `X-Sign`（HMAC-SHA256）签名头。
+
+**平台能力实现差异**
+
+| 接口 | H5Api（测试/Web） | WeChatGameApi | DouyinGameApi |
+| --- | --- | --- | --- |
+| `login()` | 取配置后弹账号密码界面 | 取配置后 `wx.login` → 微信登录 | 取配置后 `tt.login` → 抖音登录 |
+| `pay(order)` | 校验订单后返回模拟成功（`simulated: true`） | 占位：返回 `CLIENT_NOT_SUPPORTED`，待接入米大师支付 | 占位：返回 `CLIENT_NOT_SUPPORTED`，待接入抖音支付 |
+| `preloadRewardedVideoAd()` / `showRewardedVideoAd()` | 模拟看完广告成功（`AdPlayState.success`、`simulated: true`） | `wx.createRewardedVideoAd`，`onClose` 判断 `isEnded` | `tt.createRewardedVideoAd`，`onClose` 判断 `isEnded` |
+| `reportEvent(event, data)` | 调试日志 | `wx.reportEvent` | `tt.reportAnalytics` |
+| 广告位 id | 不需要 | 构造参数 `rewardedVideoAdUnitId` 或启动配置 `wechatRewardedVideoAdUnitId` / `rewardedVideoAdUnitId` | 构造参数 `rewardedVideoAdUnitId` 或启动配置 `douyinRewardedVideoAdUnitId` / `rewardedVideoAdUnitId` |
+
+**使用示例**（场景中需有 Canvas，登录界面挂在 Canvas 下）
+
+```ts
+import { sdk, ErrorCode, AdPlayState } from "../../extensions/catstar-sdk/assets";
+
+const result = await sdk.login();   // ① 取配置 → ② 平台登录（测试环境弹出账号密码界面）
+if (result.code === ErrorCode.SUCCESS) {
+    const session = sdk.session;    // accountId / accessId / secret / nickname / expiresAt ...
+    console.log("登录成功", session.nickname);
+} else {
+    console.warn("登录失败", result.code, result.message);
+}
+
+// 充值（H5 测试环境为模拟成功）
+const payResult = await sdk.pay({ orderId: "ORDER_001", productId: "gem_60", productName: "60钻石", amount: 600 });
+
+// 看广告：完整看完（data.state === AdPlayState.success）才发奖励
+const adResult = await sdk.showRewardedVideoAd();
+if (adResult.code === ErrorCode.SUCCESS && adResult.data.state === AdPlayState.success) {
+    // 发放奖励...
+}
+
+// 其他常用能力
+const me = await sdk.me();          // 签名接口：当前账号
+await sdk.refresh();                // 轮换 accessId / secret
+await sdk.logout();                 // 注销并清理本地会话
+sdk.getConfigValue("enableShare");  // 读取 /api/client/config 下发的 K-V 配置
+sdk.reportEvent("enter_game", {});  // 埋点
+```
+
+自定义地址 / 平台依赖：
+
+```ts
+import { Sdk } from "../../extensions/catstar-sdk/assets";
+const customSdk = new Sdk({
+    bootstrapUrl: "http://192.168.1.10:8081",
+    forceMode: "password",            // 可强制指定 password / wechat_mini / douyin_mini
+    rewardedVideoAdUnitId: "adunit-xxx",
+});
+customSdk.api; // 当前平台实例（H5Api / WeChatGameApi / DouyinGameApi）
+```
+
+**测试环境说明**
+
+- 账号密码界面支持登录与注册（注册要求账号 4-32 位字母/数字/下划线、密码 6-32 位），错误信息展示服务端返回的 `message`（如 `账号或密码错误`、`用户名已存在`、`尝试次数过多，请稍后再试`）。
+- 登录与平台实现可脱离 Cocos 运行：`PlatformApi` 子类支持注入 `transport`、`storage`、`now`、`requestWechatCode` / `requestDouyinCode`、`showPasswordLogin`，`sim/sdk-verify.ts` 用本地假 JavaGameService 服务分别实例化 `H5Api` / `WeChatGameApi` / `DouyinGameApi` 完成验证。
+- **浏览器预览需要登录服开启 CORS**：Cocos 浏览器预览（`localhost:7456`）跨域请求登录服会被浏览器拦截，JavaGameService 的 `login-server` 目前未配置 CORS，需要在其 `LoginWebConfig` 增加 `WebMvcConfigurer#addCorsMappings` 放开 `/api/**`（仅联调环境，生产按实际 H5 域名收敛）；使用 Cocos 原生模拟器或小游戏真机不受此限制。
 
 ---
 

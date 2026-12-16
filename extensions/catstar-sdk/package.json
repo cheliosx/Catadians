@@ -1,0 +1,15 @@
+{
+    "package_version": 2,
+    "version": "1.0.0",
+    "name": "catstar-sdk",
+    "description": "猫星人客户端 SDK：登录 / 充值 / 激励视频广告等平台能力（H5 / 微信小游戏 / 抖音小游戏）",
+    "author": "chelios",
+    "editor": ">=3.8.0",
+    "contributions": {
+        "asset-db": {
+            "mount": {
+                "path": "./assets"
+            }
+        }
+    }
+}

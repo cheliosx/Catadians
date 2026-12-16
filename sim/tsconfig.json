@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2020",
-    "module": "CommonJS",
-    "moduleResolution": "Node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "strict": false,
     "noImplicitAny": false,
     "esModuleInterop": true,
@@ -11,5 +11,5 @@
     "rootDir": "..",
     "lib": ["ES2020", "DOM"]
   },
-  "include": ["../assets/script/fight/core/**/*.ts", "verify.ts"]
+  "include": ["../assets/script/fight/core/**/*.ts", "../extensions/catstar-sdk/assets/core/**/*.ts", "verify.ts", "sdk-verify.ts"]
 }
