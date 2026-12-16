@@ -1,0 +1,153 @@
+
+3001_Lucius.png
+size: 298,269
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+axe
+  rotate: false
+  xy: 127, 164
+  size: 52, 103
+  orig: 52, 108
+  offset: 0, 0
+  index: -1
+hoe
+  rotate: false
+  xy: 152, 60
+  size: 73, 102
+  orig: 73, 102
+  offset: 0, 0
+  index: -1
+skin_default/b_cape
+  rotate: true
+  xy: 52, 47
+  size: 105, 98
+  orig: 105, 98
+  offset: 0, 0
+  index: -1
+skin_default/b_forearm
+  rotate: false
+  xy: 52, 4
+  size: 41, 41
+  orig: 41, 41
+  offset: 0, 0
+  index: -1
+skin_default/b_leg
+  rotate: false
+  xy: 251, 10
+  size: 24, 49
+  orig: 24, 49
+  offset: 0, 0
+  index: -1
+skin_default/b_shoulder_armor
+  rotate: true
+  xy: 227, 61
+  size: 38, 37
+  orig: 38, 37
+  offset: 0, 0
+  index: -1
+skin_default/b_shoulder_armor_crystal
+  rotate: false
+  xy: 264, 247
+  size: 13, 20
+  orig: 13, 20
+  offset: 0, 0
+  index: -1
+skin_default/b_thigh
+  rotate: false
+  xy: 262, 187
+  size: 24, 32
+  orig: 24, 32
+  offset: 0, 0
+  index: -1
+skin_default/b_upper_arm
+  rotate: false
+  xy: 266, 63
+  size: 28, 36
+  orig: 28, 36
+  offset: 0, 0
+  index: -1
+skin_default/body
+  rotate: false
+  xy: 227, 101
+  size: 63, 74
+  orig: 66, 74
+  offset: 0, 0
+  index: -1
+skin_default/f_cape
+  rotate: false
+  xy: 52, 154
+  size: 73, 113
+  orig: 73, 113
+  offset: 0, 0
+  index: -1
+skin_default/f_forearm
+  rotate: false
+  xy: 232, 221
+  size: 30, 46
+  orig: 30, 46
+  offset: 0, 0
+  index: -1
+skin_default/f_leg
+  rotate: false
+  xy: 213, 8
+  size: 36, 50
+  orig: 36, 50
+  offset: 0, 0
+  index: -1
+skin_default/f_shoulder_armor
+  rotate: true
+  xy: 95, 4
+  size: 41, 39
+  orig: 41, 39
+  offset: 0, 0
+  index: -1
+skin_default/f_shoulder_armor_crystal
+  rotate: false
+  xy: 264, 225
+  size: 13, 20
+  orig: 13, 20
+  offset: 0, 0
+  index: -1
+skin_default/f_thigh
+  rotate: false
+  xy: 232, 187
+  size: 28, 32
+  orig: 28, 32
+  offset: 0, 0
+  index: -1
+skin_default/f_upper_arm
+  rotate: false
+  xy: 136, 5
+  size: 22, 40
+  orig: 22, 40
+  offset: 0, 0
+  index: -1
+skin_default/head
+  rotate: true
+  xy: 160, 4
+  size: 54, 51
+  orig: 54, 51
+  offset: 0, 0
+  index: -1
+skin_default/hip
+  rotate: true
+  xy: 277, 13
+  size: 48, 19
+  orig: 48, 19
+  offset: 0, 0
+  index: -1
+skin_default/shadow
+  rotate: true
+  xy: 181, 177
+  size: 90, 49
+  orig: 90, 49
+  offset: 0, 0
+  index: -1
+skin_default/spear
+  rotate: false
+  xy: 2, 2
+  size: 48, 265
+  orig: 48, 265
+  offset: 0, 0
+  index: -1

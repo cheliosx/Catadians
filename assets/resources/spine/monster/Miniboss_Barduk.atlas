@@ -1,0 +1,90 @@
+
+Miniboss_Barduk.png
+size: 527,319
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+arm_1
+  rotate: false
+  xy: 111, 191
+  size: 128, 126
+  orig: 128, 126
+  offset: 0, 0
+  index: -1
+arm_2
+  rotate: false
+  xy: 2, 169
+  size: 107, 148
+  orig: 107, 148
+  offset: 0, 0
+  index: -1
+arm_3
+  rotate: true
+  xy: 241, 208
+  size: 109, 141
+  orig: 109, 141
+  offset: 0, 0
+  index: -1
+arm_4
+  rotate: true
+  xy: 379, 2
+  size: 109, 112
+  orig: 109, 112
+  offset: 0, 0
+  index: -1
+arm_front_4
+  rotate: true
+  xy: 379, 2
+  size: 109, 112
+  orig: 109, 112
+  offset: 0, 0
+  index: -1
+arm_back_1
+  rotate: true
+  xy: 391, 113
+  size: 93, 134
+  orig: 93, 138
+  offset: 0, 0
+  index: -1
+arm_back_2
+  rotate: true
+  xy: 384, 208
+  size: 109, 132
+  orig: 109, 132
+  offset: 0, 0
+  index: -1
+arm_back_3
+  rotate: true
+  xy: 111, 96
+  size: 93, 127
+  orig: 93, 127
+  offset: 0, 0
+  index: -1
+arm_back_4
+  rotate: true
+  xy: 107, 2
+  size: 92, 145
+  orig: 92, 145
+  offset: 0, 0
+  index: -1
+arm_front_1
+  rotate: true
+  xy: 254, 6
+  size: 106, 123
+  orig: 106, 123
+  offset: 0, 0
+  index: -1
+arm_front_2
+  rotate: true
+  xy: 241, 114
+  size: 92, 148
+  orig: 92, 148
+  offset: 0, 0
+  index: -1
+arm_front_3
+  rotate: false
+  xy: 2, 27
+  size: 103, 140
+  orig: 103, 140
+  offset: 0, 0
+  index: -1

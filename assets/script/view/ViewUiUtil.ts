@@ -87,12 +87,13 @@ export class ViewUiUtil {
         fill: Color,
         border: Color,
         onClick: () => void,
+        fontSize: number = 30,
     ): Node {
         const node = this.createNode(name, parent, width, height, x, y);
         this.paintBox(node, width, height, fill, border, 12);
         const button = node.addComponent(Button);
         button.transition = Button.Transition.NONE;
-        this.createLabel(node, `${name}Label`, text, 30, new Color(255, 255, 255, 255), 0, 0, width - 36, height, { bold: true });
+        this.createLabel(node, `${name}Label`, text, fontSize, new Color(255, 255, 255, 255), 0, 0, width - 16, height, { bold: true, shrink: true });
         node.on(Button.EventType.CLICK, onClick);
         return node;
     }

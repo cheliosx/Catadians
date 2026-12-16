@@ -11,5 +11,5 @@
     "rootDir": "..",
     "lib": ["ES2020", "DOM"]
   },
-  "include": ["../assets/script/fight/core/**/*.ts", "../extensions/catstar-sdk/assets/core/**/*.ts", "verify.ts", "sdk-verify.ts"]
+  "include": ["../assets/script/fight/core/**/*.ts", "../assets/script/game/home/**/*.ts", "../assets/script/excel/**/*.ts", "../extensions/catstar-sdk/assets/core/**/*.ts", "verify.ts", "sdk-verify.ts", "home-verify.ts", "balance-verify.ts"]
 }

@@ -1,0 +1,265 @@
+
+Hobgoblin.png
+size: 337,863
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+arm_1
+  rotate: true
+  xy: 2, 449
+  size: 76, 133
+  orig: 76, 133
+  offset: 0, 0
+  index: -1
+arm_1_back
+  rotate: true
+  xy: 206, 542
+  size: 91, 127
+  orig: 91, 127
+  offset: 0, 0
+  index: -1
+arm_1_front
+  rotate: true
+  xy: 2, 376
+  size: 71, 133
+  orig: 71, 133
+  offset: 0, 0
+  index: -1
+arm_2
+  rotate: true
+  xy: 201, 221
+  size: 88, 109
+  orig: 88, 109
+  offset: 0, 0
+  index: -1
+arm_2_back
+  rotate: true
+  xy: 2, 303
+  size: 71, 133
+  orig: 71, 133
+  offset: 0, 0
+  index: -1
+arm_2_front
+  rotate: true
+  xy: 203, 311
+  size: 91, 112
+  orig: 91, 112
+  offset: 0, 0
+  index: -1
+bib
+  rotate: false
+  xy: 137, 280
+  size: 62, 47
+  orig: 62, 47
+  offset: 0, 0
+  index: -1
+bib_front
+  rotate: false
+  xy: 106, 18
+  size: 68, 46
+  orig: 68, 47
+  offset: 0, 0
+  index: -1
+body
+  rotate: true
+  xy: 209, 635
+  size: 109, 122
+  orig: 109, 122
+  offset: 0, 0
+  index: -1
+body_back
+  rotate: false
+  xy: 205, 404
+  size: 116, 136
+  orig: 116, 136
+  offset: 0, 0
+  index: -1
+body_front
+  rotate: true
+  xy: 212, 746
+  size: 115, 122
+  orig: 115, 122
+  offset: 0, 0
+  index: -1
+fur_coat
+  rotate: false
+  xy: 2, 575
+  size: 178, 86
+  orig: 188, 86
+  offset: 9, 0
+  index: -1
+fur_coat_back
+  rotate: false
+  xy: 2, 749
+  size: 208, 112
+  orig: 223, 112
+  offset: 6, 0
+  index: -1
+fur_coat_front
+  rotate: false
+  xy: 2, 663
+  size: 205, 84
+  orig: 223, 84
+  offset: 9, 0
+  index: -1
+head
+  rotate: false
+  xy: 187, 54
+  size: 70, 57
+  orig: 70, 57
+  offset: 0, 0
+  index: -1
+head_back
+  rotate: false
+  xy: 259, 21
+  size: 69, 57
+  orig: 69, 57
+  offset: 0, 0
+  index: -1
+head_front
+  rotate: false
+  xy: 2, 45
+  size: 69, 57
+  orig: 69, 57
+  offset: 0, 0
+  index: -1
+hip_armor
+  rotate: false
+  xy: 176, 2
+  size: 56, 50
+  orig: 56, 50
+  offset: 0, 0
+  index: -1
+hip_armor_front
+  rotate: false
+  xy: 284, 169
+  size: 51, 50
+  orig: 51, 50
+  offset: 0, 0
+  index: -1
+leg_1
+  rotate: true
+  xy: 195, 165
+  size: 54, 87
+  orig: 54, 92
+  offset: 0, 5
+  index: -1
+leg_1_back
+  rotate: true
+  xy: 106, 127
+  size: 50, 87
+  orig: 50, 93
+  offset: 0, 6
+  index: -1
+leg_1_front
+  rotate: true
+  xy: 113, 228
+  size: 50, 86
+  orig: 50, 92
+  offset: 0, 6
+  index: -1
+leg_2
+  rotate: true
+  xy: 113, 179
+  size: 47, 80
+  orig: 47, 80
+  offset: 0, 0
+  index: -1
+leg_2_back
+  rotate: false
+  xy: 284, 80
+  size: 50, 87
+  orig: 50, 93
+  offset: 0, 6
+  index: -1
+leg_2_front
+  rotate: true
+  xy: 195, 113
+  size: 50, 87
+  orig: 50, 92
+  offset: 0, 5
+  index: -1
+mace
+  rotate: false
+  xy: 2, 201
+  size: 109, 100
+  orig: 110, 101
+  offset: 1, 0
+  index: -1
+mace_back_1
+  rotate: true
+  xy: 106, 66
+  size: 59, 79
+  orig: 59, 80
+  offset: 0, 0
+  index: -1
+mace_back_2
+  rotate: true
+  xy: 163, 524
+  size: 49, 40
+  orig: 49, 41
+  offset: 0, 0
+  index: -1
+mace_front
+  rotate: false
+  xy: 2, 104
+  size: 102, 95
+  orig: 102, 96
+  offset: 0, 0
+  index: -1
+rock_1
+  rotate: true
+  xy: 73, 76
+  size: 26, 31
+  orig: 26, 31
+  offset: 0, 0
+  index: -1
+rock_2_front
+  rotate: true
+  xy: 73, 76
+  size: 26, 31
+  orig: 26, 31
+  offset: 0, 0
+  index: -1
+rock_1_front
+  rotate: true
+  xy: 73, 48
+  size: 26, 31
+  orig: 26, 31
+  offset: 0, 0
+  index: -1
+rock_2
+  rotate: false
+  xy: 182, 630
+  size: 22, 31
+  orig: 22, 31
+  offset: 0, 0
+  index: -1
+shadow
+  rotate: false
+  xy: 2, 527
+  size: 159, 46
+  orig: 159, 46
+  offset: 0, 0
+  index: -1
+skirt
+  rotate: true
+  xy: 137, 329
+  size: 61, 64
+  orig: 61, 64
+  offset: 0, 0
+  index: -1
+skirt_back
+  rotate: false
+  xy: 137, 458
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+skirt_front
+  rotate: false
+  xy: 137, 392
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1

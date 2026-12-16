@@ -4,7 +4,7 @@
 
 **目标平台**：微信小游戏 / 抖音小游戏 · 竖版　**美术**：像素 2D · 2.5D 等距斜角　**玩法**：塔防 + 可操作远程角色 + 村庄经营 + 关卡制远征
 
-> **当前进度（P0 骨架）**：已完成「减法 Fork」——验证过的 AStar / RVO2 / 地图核心规范化移植、AI 改为显式状态机、逻辑与显示分离（显示层为色块+文字占位，预留 Spine 接入）、ExcelToGame 导表链路、59 项纯 Node 仿真断言全部通过。
+> **当前进度（P0 骨架 + 数值/主界面预制体化 + 美术升级）**：已完成「减法 Fork」——验证过的 AStar / RVO2 / 地图核心规范化移植、AI 改为显式状态机、逻辑与显示分离、ExcelToGame 导表链路；主界面已改为 **纯预制体驱动**（2250×4002 世界地图、摇杆行走、镜头跟随滚动、点击建筑弹出信息/升级面板、四出怪口按波次刷怪），并建立 4 张数值表（角色升级 / 建筑升级 / 怪物 / 出怪波次，参考《魔兽世界》护甲/暴击/急速体系）；地图已替换为 **AI 图片生成的手绘风世界地图**（中心石质广场、四座石拱门出怪口、环绕广场的六块建筑空地、池塘与森林边缘），主角与怪物改用 **C1779 Spine 动画**，建筑与出怪口漩涡贴图取自 C1779 附送美术；`verify.js` 59 项、`sdk-verify.js` 148 项、`home-verify.js` 95 项、`balance-verify.js` 40 项纯 Node 仿真断言全部通过。
 
 ---
 
@@ -23,25 +23,52 @@
 ```
 assets/
   excel/                      ExcelToGame 导出的运行时 JSON（生成物，已设为 Asset Bundle：excel）
-  resources/                  resources Bundle（界面预制体，功能模块表 path 对应此处相对路径）
+  resources/                  resources Bundle（界面预制体与美术，功能模块表 path 对应此处相对路径）
+    art/                      美术资源（sprite-frame 类型 PNG）
+      world/map_bg.png        世界地图 2250×4002（AI 图片生成：中央石质广场 + 四座石拱门 + 六块建筑空地 + 池塘/森林）；world/portal.png 出怪口紫蓝漩涡贴图
+      buildings/*.png         7 种建筑贴图（C1779 附送素材：House2/Commonhouse1&3/House1&4/watchtower/Goldmine）
+      ui/*.png                HUD / 摇杆 / 面板 / 按钮 / 血条 / 等级牌 / 资源图标等
+    spine/                    C1779 Spine 3.8 动画资源（json + atlas + png，Cocos 导入为 sp.SkeletonData）
+      hero/3001_Lucius.*      主角：待机 idle / 移动 run / 攻击 attack_melee_* / 死亡 die 等（皮肤 skin_default）
+      monster/4001.*          森林史莱姆（蓝色史莱姆 Spine）
+      monster/Goblin_Raider.* 荒野野猪形态（哥布林掠袭者 Spine）
+      monster/Goblin_Archer.* 暗影狼形态（哥布林弓手 Spine）
+      monster/Hobgoblin.*     兽人步兵（大地精勇士 Spine）
+      monster/Miniboss_Barduk.* BOSS 巨魔首领（Barduk 首领 Spine）
     view/
-      home/home_view.prefab            主界面占位（HomeView，功能模块 101，单例）
+      home/home_view.prefab            主界面（HomeView，功能模块 101，单例）：Backdrop + MapLayer/HudLayer/PanelLayer 容器
+      home/home_map.prefab             世界地图预制体（2250×4002，中心为猫猫城堡）：Bg / Portals(Portal_1..4 漩涡 + 名称) / Buildings(Building_* 带选中环与等级牌) / Hero(HeroSpine 挂 sp.Skeleton) / CastleHpBar / Monsters，根节点挂 CameraFollow
+      home/home_hud.prefab             顶部资源/波次/头像 + 底部倒计时/战斗按钮 + 提示 Toast（HomeHudView）
+      home/home_joystick.prefab        虚拟摇杆（JoystickView）
+      home/home_building_panel.prefab  建筑信息/升级面板（BuildingPanelView）
+      home/home_monster.prefab         怪物表现预制体（MonsterView：Body 挂 sp.Skeleton + HpBar 血条）
       fight/fight_view.prefab          战斗界面占位（FightView，功能模块 102）
       common/common_tips_view.prefab   通用弹窗占位（TipsView，功能模块 103，顶层浮窗 Spine=1）
   scene/Main.scene            Main 场景（Canvas/Camera + layer0/layer1/layerSys + Loading/ShortLoading + ViewManage + Main）
   script/
-    Main.ts                   主场景入口：分辨率适配 → 载入配置 → ViewManage 打开主界面
+    Main.ts                   主场景入口：分辨率适配 → 载入配置 → SDK 登录（内部先取服务器配置）→ ViewManage 打开主界面
     excel/                    ExcelToGame 导出的 TS 读取层（生成物，禁手改）
+    game/home/                主界面纯逻辑层（零 Cocos 依赖，可在 Node 仿真）：
+      GameConfig.ts           数值表类型、表 → 配置构建、地图/布局/出怪口常量、魔兽风格公式（护甲减伤/耐力转生命/暴击/急速/DPS）
+      HomeSim.ts              资源产出 / 建筑选择与升级 / 摇杆移动 / 波次倒计时与出怪 / 怪物围城 / 防御塔与主角自动攻击 / 经验升级
+      HomeCamera.ts           摄像机/地图滚动计算（空闲区域居中 + 地图边界夹紧，支持不同屏幕高度）
     global/
-      G.ts                    全局入口（_G：excel / viewManage / halfWidth / halfHeight）
-      R.ts                    资源管理（_R.instantiatePrefab）+ RFunctionId 功能 id 枚举
+      G.ts                    全局入口（_G：excel / viewManage / userData / halfWidth / halfHeight）
+      R.ts                    资源管理（_R.instantiatePrefab / loadPrefab）+ RFunctionId 功能 id 枚举
       ExcelDataEx.ts          从 bundle excel 载入全部 JSON 表格与 zh-Hans 多语言
     view/
       ViewObject.ts           窗口基类（show/close/单例缓存/父界面返回/事件回调）
       ViewManage.ts           窗口管理器（按功能模块表 id 加载、置顶、关闭、缓存单例、加载遮罩）
       LongLoadView.ts         长加载进度条界面（代码构建占位）
       ShortLoadView.ts        短暂加载遮罩（代码构建占位）
-      HomeView.ts / FightView.ts / TipsView.ts   占位视图（ViewObject 子类）
+      HomeView.ts             主界面视图：加载 home_* 预制体，逐帧把 HomeSim 状态同步到地图/怪物/HUD/面板，处理建筑点击与升级
+      view/home/              HomeView 子组件（均挂在对应预制体根节点）：
+        HomeHudView.ts        HUD 数值刷新、提示 Toast、战斗按钮脉冲与回调
+        JoystickView.ts       摇杆触摸/拖动 → 归一化方向 (dirX, dirY) 与摇杆帽回中
+        CameraFollow.ts       地图根节点平移跟随主角（指数平滑 + 边界夹紧）
+        BuildingPanelView.ts  建筑信息面板：名称/等级/描述/当前属性/下一级预览/升级费用/升级与关闭按钮
+        MonsterView.ts        怪物 Spine 动画（移动 run / 攻击 attack_melee_1）、血条填充与朝向翻转
+      FightView.ts / TipsView.ts   占位视图（ViewObject 子类）
       ViewUiUtil.ts           占位 UI 构建工具（Graphics + Label + Button）
     fight/
       core/                   纯逻辑层（零 Cocos 依赖）：
@@ -84,7 +111,9 @@ extensions/
   funplay-cocos-mcp/          Cocos Creator MCP 扩展
 sim/                          纯 Node 仿真验证脚本（不依赖 Cocos）
   verify.ts                   战斗逻辑 59 项断言
-  sdk-verify.ts               SDK 断言（含本地假 JavaGameService 服务）
+  sdk-verify.ts               SDK 断言（含本地假 JavaGameService 服务，148 项）
+  home-verify.ts              主界面逻辑 95 项断言（表驱动：资源/升级/摇杆移动/倒计时/出怪/围城停驻/镜头边界）
+  balance-verify.ts           数值与平衡 40 项断言（魔兽公式、波次难度曲线、无升级/自动升级整局模拟）
   tsconfig.json
 tools/
   ExcelToGame/                表格导出工具（git submodule）
@@ -93,8 +122,12 @@ server/                       JavaGameService 服务端（git submodule：登录
 表格管理/
   数值表/                     策划表格（*.xlsx）
     G_功能模块[function].xlsx  功能模块表（功能模块 / 主界面入口 / 功能预告）
+    C-角色升级[hero].xlsx      角色 1-10 级：称号/经验/耐力/攻击强度/护甲/暴击/急速/移速
+    B-建筑升级[building].xlsx  7 种建筑 × 5 级：升级费用/产出/攻击/生命/防御/人口上限/点击半径
+    G-怪物[monster].xlsx       5 种怪物：史莱姆/野猪/暗影狼/兽人步兵/BOSS 巨魔首领
+    G-出怪波次[wave].xlsx      10 波（波次 + 波次怪物两页签）：准备倒计时/通关奖励/出怪组（怪物/数量/延迟/间隔/出怪口）
     example[表格示例].xlsx     工具自带样例
-settings/                     Cocos Creator 3.8.7 工程设置（设计分辨率 750×1334 竖屏）
+settings/                     Cocos Creator 3.8.7 工程设置（设计分辨率 750×1334 竖屏；engine.json 已启用 spine-3.8 运行时以兼容 C1779 Spine 3.8.75 动画）
 .vscode/                      VS Code 调试配置（server Java 四服务 + 复合启动 + Admin Web，cwd 指向 server/）
 ```
 
@@ -110,9 +143,13 @@ settings/                     Cocos Creator 3.8.7 工程设置（设计分辨率
 tsc -p sim/tsconfig.json
 node sim/dist/sim/verify.js
 node sim/dist/sim/sdk-verify.js
+node sim/dist/sim/home-verify.js
+node sim/dist/sim/balance-verify.js
 ```
 
-预期：`verify.js` 输出 `PASS 59 / FAIL 0`，覆盖 A*、GridMap、RVO2 避让、状态机全流程（MOVE→ATTACK→DEAD）、眩晕/受击/死亡打断规则、障碍绕行、固定步长帧率无关性、两次运行确定性一致；`sdk-verify.js` 输出 `PASS 148 / FAIL 0`，覆盖 SHA-256/HMAC 与签名头、环境判定、配置下发、H5Api/WeChatGameApi/DouyinGameApi 登录、`me`/`refresh`/`logout` 签名接口、会话持久化、各平台充值/看广告/埋点差异（含假 `wx`/`tt` 的激励视频完成/中断/报错/重试/配置广告位）及各类网络异常。
+预期：`verify.js` 输出 `PASS 59 / FAIL 0`，覆盖 A*、GridMap、RVO2 避让、状态机全流程（MOVE→ATTACK→DEAD）、眩晕/受击/死亡打断规则、障碍绕行、固定步长帧率无关性、两次运行确定性一致；`sdk-verify.js` 输出 `PASS 148 / FAIL 0`，覆盖 SHA-256/HMAC 与签名头、环境判定、配置下发、H5Api/WeChatGameApi/DouyinGameApi 登录、`me`/`refresh`/`logout` 签名接口、会话持久化、各平台充值/看广告/埋点差异（含假 `wx`/`tt` 的激励视频完成/中断/报错/重试/配置广告位）及各类网络异常；`home-verify.js` 输出 `PASS 95 / FAIL 0`，表驱动覆盖初始状态、摇杆移动/边界、建筑命中/选中/升级/资源不足/满级、资源产出与小数累积、倒计时/出怪/波次奖励/经验升级、怪物在城堡外围 `CASTLE_STOP_RADIUS` 停驻攻击、镜头跟随与地图边界夹紧；`balance-verify.js` 输出 `PASS 40 / FAIL 0`，验证 4 张表结构、魔兽公式、波次威胁曲线平滑递增，以及「不升级策略第 5 波失守、自动升级策略通关 10 波」。
+
+> `temp/gen_tables.py` 为 4 张数值表的生成脚本（改数值后可重新生成 xlsx 再执行 `node tools/export-excel.mjs`）；`temp/gen_art.py` 为早期占位像素美术生成脚本（当前地图/建筑/主角/怪物已分别替换为 AI 生成地图、C1779 附送建筑与 C1779 Spine 动画，仅 HUD/UI 贴图仍沿用该脚本输出）。
 
 ### 2. 导表（ExcelToGame）
 
@@ -126,6 +163,7 @@ node tools/export-excel.mjs
 
 - 输入：`表格管理/数值表/*.xlsx`（ExcelToGame 的 Sheet 规范：第 1 行注释 / 第 2 行字段名 / 第 3 行类型 / 第 4 行起数据 / 首列符号 / 末列 END）
 - 输出：`assets/excel/*.json`、`assets/script/excel/*.ts`、`assets/excel/l10n/*.json`
+- 注意：ExcelToGame 的 `number` 按整数解析，小数时间字段（`attackInterval` / `startDelay` / `interval`）必须声明为 `float`；导表后在 Cocos 编辑器中刷新 `assets/excel`（AssetDB 重新导入），否则预览可能仍使用旧的 JSON 缓存。
 
 ### 3. 在 Cocos Creator 中打开
 
@@ -141,8 +179,10 @@ node tools/export-excel.mjs
 
 ```
 启动流程：
-  Main.onLoad  → 绑定 _G.viewManage、计算半屏尺寸、按 750×1334 设置适配策略
+  Main.onLoad  → 绑定 _G.viewManage、计算半屏尺寸、设置竖版适配策略
   Main.start   → ViewManage.startLongLoad() → _G.load()（ExcelDataEx 从 bundle "excel" 载入全部 JSON）
+               → sdk.login()：① 请求 /api/client/config → ② 测试环境弹出账号密码登录界面（登录/注册）
+                              → 成功后写入 _G.userData；配置/登录失败在长加载界面显示原因并提供「重试」
                → ViewManage.showViewObject(RFunctionId.home_view)   // 101
                → 查 _G.excel.function.functionEntityMap.findById(101) 得 path / instance / Spine ...
                → _R.instantiatePrefab("view/home/home_view", layer0)
@@ -161,9 +201,39 @@ node tools/export-excel.mjs
 2. 在 `表格管理/数值表/G_功能模块[function].xlsx` 的 `功能模块` 页签加一行（`id / path / load / instance / Spine ...`），执行 `node tools/export-excel.mjs`；
 3. 在 `assets/script/global/R.ts` 的 `RFunctionId` 登记 id，业务脚本调用 `_G.viewManage.showViewObject(RFunctionId.xxx)`（或 `showTopViewObject`），关闭调 `view.close()`。
 
-**打开方式**：在 Cocos Creator 中打开 `assets/scene/Main.scene` 运行预览，控制台应输出 `[Main] 配置数据载入完成` 与 `[Main] 进入主界面完成: home_view`；主界面可进入战斗界面（102）返回、打开/关闭通用弹窗（103）。
+**打开方式**：在 Cocos Creator 中打开 `assets/scene/Main.scene` 运行预览，启动后先走 SDK 登录（`sdk.login()` 内部先请求 `POST /api/client/config` 获取服务器配置，测试环境再弹出账号密码登录界面；登录服默认 `http://127.0.0.1:8081`，首次可直接点「注册并登录」或启动 `server` 中的登录服）。登录成功后控制台输出 `[Main] 登录成功`、`[HomeView] 主界面就绪: ...` 与 `[Main] 进入主界面完成: home_view`。
 
-### 5. 登录 / 平台能力（JavaGameService）
+### 5. 主界面玩法（HomeSim / HomeView / 预制体驱动）
+
+主界面入口为功能模块 `101 主界面（view/home/home_view）`。逻辑与显示分离：
+
+- **纯逻辑层** `assets/script/game/home/`：`GameConfig.ts`（表驱动配置 + 魔兽风格公式 + 地图/建筑/出怪口常量）、`HomeSim.ts`（全部玩法规则，零 Cocos 依赖）、`HomeCamera.ts`（镜头跟随/边界计算，纯函数可单测）。
+- **显示层** `assets/script/view/HomeView.ts` + `assets/script/view/home/*.ts`，全部由 Cocos Creator 预制体组装（**地图、建筑、主角、怪物、HUD、摇杆、信息面板均不再用 Graphics 代码绘制**）：
+
+  | 预制体（`assets/resources/`） | 内容与职责 |
+  | --- | --- |
+  | `view/home/home_view.prefab` | 根节点挂 `HomeView`；子节点 `Backdrop`（全屏草地底色）+ `MapLayer` / `HudLayer` / `PanelLayer` 三个容器 |
+  | `view/home/home_map.prefab` | 根节点 2250×4002，挂 `CameraFollow`；`Bg`（AI 生成的新 map_bg 贴图）、`Portals/Portal_1..4`（石拱门上的紫蓝漩涡贴图与名称）、`Buildings/Building_*`（7 座 C1779 建筑贴图 + `SelectRing` 选中环 + `LevelBadge/LevelLabel` 等级牌）、`Hero`（`HeroSpine` 子节点挂 `sp.Skeleton` 播放 3001_Lucius 动画）、`CastleHpBar`、`Monsters` 容器 |
+  | `view/home/home_hud.prefab` | 挂 `HomeHudView`；顶部：头像/等级/昵称、波次横幅与进度条、四项资源（图标 + 数值）、设置按钮；底部：入侵倒计时条、战斗按钮、操作提示、Toast；`Top`/`Bottom`/`Tip` 用 Widget 贴边并各自拦截触摸（根节点不拦截地图点击） |
+  | `view/home/home_joystick.prefab` | 挂 `JoystickView`；`Base` + `Knob`，触摸拖动输出归一化方向，松手回中 |
+  | `view/home/home_building_panel.prefab` | 挂 `BuildingPanelView`；建筑名称/等级徽章/描述/当前属性/下一级预览/升级费用/升级按钮/关闭按钮 |
+  | `view/home/home_monster.prefab` | 挂 `MonsterView`；`Body`（`sp.Skeleton`，运行时按怪物表 id 替换为对应 C1779 Spine 数据并播放 run / attack_melee_1）+ `HpBar`（背景 + 横向填充血条） |
+
+- **世界地图（AI 图片生成）**：2250×4002（`GameConfig.MAP_HALF_W/H`），地图中心 `(0,0)` 为猫猫城堡。底图由图片生成工具（Seedream 5.0 Pro，竖版 9:16）生成后去除右下角水印并缩放至 2250×4002：中央为大型圆形石质广场（半径约 300 世界像素），四座石拱门出怪口通过土路连接广场，广场周围有六块泥土建筑空地，右上为池塘、四周为茂密森林。四个出怪口 `PORTALS` 与地图石拱门位置一一对应：`Portal_1` 北 `(-367,1464)`、`Portal_2` 东 `(850,480)`、`Portal_3` 南 `(414,-1544)`、`Portal_4` 西 `(-838,-486)`（出怪口贴图已替换为生成的紫蓝漩涡，叠加在石拱门洞内）。建筑初始布局（7 座）与六块泥土空地对应：村庄大厅 Lv1 `(0,0)`（中心广场）、居民小屋 Lv1 `(-352,416)`（西北空地）、秘术师营地 Lv2 `(276,376)`（东北空地）、伐木场 Lv1 `(-516,22)`（西空地）、哨塔 Lv1 `(512,-178)`（东空地）、矿场 Lv1 `(-241,-494)`（西南空地）、农田 Lv1 `(308,-484)`（东南空地）；建筑贴图使用 C1779 附送素材（House2 大厅 / Commonhouse 3 民居 / House1 秘术厅 / Commonhouse 1 伐木屋 / watchtower 哨塔 / Goldmine 矿场 / House4 农田谷仓）；初始资源 木材 220 / 矿石 140 / 食物 120 / 金币 110。
+- **主角摇杆行走**：按住/拖动左下角摇杆 → `JoystickView` 输出 `(dirX, dirY)`（死区 0.12，长度 ≤1）→ 每帧 `HomeSim.setMoveInput`；主角按角色表 `moveSpeed`（Lv1 为 205 px/s）移动，限制在地图内缩 60 像素范围 `HERO_WORLD_BOUNDS`，左右移动自动翻转朝向。主角外观为 C1779 Spine `3001_Lucius`（皮肤 `skin_default`，显示缩放 0.85），静止播放 `idle`、行走播放 `run`，朝向通过节点 scaleX 翻转。
+- **镜头跟随滚动**：地图根节点由 `CameraFollow` 反向平移实现滚动（指数平滑，速度 9），把空闲区域中心（顶部 HUD 170、底部 HUD 300，并随实际屏幕高度自适应）对准主角；焦点夹紧在地图边界，使空闲区域不露出地图外，且主角在四角边缘也不会被 HUD 遮挡（`sim/home-verify.ts` 第 8 节验证）。
+- **点击建筑查看信息 / 升级**：点击地图根节点（触摸点经 `UITransform.convertToNodeSpaceAR` 转为世界坐标）→ `HomeSim.findBuildingAt` 按建筑表 `hitRadius` 命中 → 选中环高亮并在屏幕中央弹出 `home_building_panel`：显示名称、`Lv.X/5`、描述、当前属性（城堡显示当前耐久/上限与防御；产出建筑显示每秒产出；防御建筑显示攻击力）、下一级属性预览、升级费用（资源不足显示红色）。点击「升级」校验并扣费、等级 +1、属性替换为建筑表下一级数据（城堡同时提高最大耐久并回复增量）、等级牌更新；满级显示「已达最高等级」并禁用按钮；点击「关闭」或空地取消选中并隐藏面板。资源不足/成功均在顶部 Toast 提示。
+- **倒计时与波次出怪**：首波准备倒计时取自波次表（60s），HUD 显示 `怪物入侵倒计时 Ns`；归零后当帧触发 `waveStart`（HUD 切换为红色「怪物入侵中！」、战斗按钮脉冲、Toast 提示「第 N 波怪物来袭！」），**下一帧开始**按 `波次怪物` 表从对应出怪口 `PORTALS` 的坐标刷怪（`home_monster` 预制体，按怪物表 id 加载对应 C1779 Spine：1 森林史莱姆→`4001` 蓝色史莱姆、2 荒野野猪→`Goblin_Raider`、3 暗影狼→`Goblin_Archer`、4 兽人步兵→`Hobgoblin`、5 巨魔首领→`Miniboss_Barduk`；移动播放 `run`、围城攻击播放 `attack_melee_1`，血条随当前生命填充、朝向随行进方向翻转）。
+- **怪物行动与围城**：怪物向中心城堡移动，接近到距城堡中心 `CASTLE_STOP_RADIUS = 155` 时停驻并进入 `attacking` 状态（不会走进城堡中心），按怪物表 `attackInterval` 攻击城堡；城堡按建筑表 `defense` 使用魔兽护甲公式减伤，耐久归零则 `gameOver`（Toast「城堡陷落…」）。
+- **自动防御与成长**：哨塔（射程 700）与秘术师营地（射程 640）每秒自动攻击射程内最近怪物，两者射程均可覆盖城堡整圈；主角在自身 300 射程内按角色表攻击力自动攻击最近怪物（暴击造成 200% 伤害，攻击间隔受急速缩短）。击杀怪物获得金币与经验（经验满则升级，属性来自角色表）；清空一波后按波次表发放木/矿/食/金与经验奖励，进入下一波准备倒计时；通过第 10 波即 `victory`（HUD 显示「守卫成功！」）。顶部 HUD 实时刷新资源、波次进度、主角等级与倒计时。
+- **战斗按钮**：点击打开战斗界面 `102 fight_view`（当前为占位，后续接入 `FSimulator + FightStage`）；打开期间主界面隐藏、主界面更新暂停，关闭后恢复。
+- **数值体系（参考《魔兽世界》）**：
+  - 1 耐力 = 10 生命；护甲减伤 `DR = armor / (armor + 85 × 攻击者等级 + 400)`，上限 75%；暴击 200% 伤害；急速 `攻击间隔 = 1.2 / (1 + 急速/100)`；
+  - 4 张表：`C-角色升级[hero]`（10 级）、`B-建筑升级[building]`（7 建筑 × 5 级，费用约 1.6 倍/级递增、属性约 1.4~1.5 倍/级递增）、`G-怪物[monster]`（史莱姆 → 野猪 → 暗影狼 → 兽人步兵 → BOSS 巨魔首领）、`G-出怪波次[wave]`（10 波，威胁值 420 → 11135 逐波平滑递增，四个出怪口均被使用）；
+  - 平衡验证（新地图布局与射程）：不升级策略第 5 波失守；自动升级策略可通关 10 波（约 4.4 分钟，城堡剩余 2154/4200，英雄满级 Lv10，击杀 142）。
+- **验证**：`sim/home-verify.ts` 共 95 项断言、`sim/balance-verify.ts` 共 40 项断言全部通过；Cocos 预览（浏览器预览 + 临时 mock 登录服 8081）实机验证：新地图 + C1779 建筑/主角/怪物显示正常（建筑落在六块空地、漩涡叠加在四座石拱门、英雄 idle↔run 切换、蓝色史莱姆 Spine 带血条沿土路行进）、摇杆拖动与镜头滚动、倒计时归零进入入侵、清空波次进入下一波与升级；先请求 `/api/client/config` → 登录 → 主界面就绪全链路无报错，控制台无警告。
+
+### 6. 登录 / 平台能力（JavaGameService）
 
 SDK 位于 `extensions/catstar-sdk/assets`（作为 Cocos 扩展由 `extensions/catstar-sdk/package.json` 声明 `asset-db.mount ./assets`，编辑器打开后挂载为 `db://catstar-sdk/*`；业务脚本用相对路径引入，例如 `assets/script/Main.ts` 中 `import { sdk } from "../../extensions/catstar-sdk/assets"`）。设计参考 card_client 的 `extensions/bigbluesdk`（`PEApi` 定义统一能力 + `H5Api` / `WeChatGameApi` 等子类实现 + `BigBlueSdk` 按环境装配），协议对齐开源服务端 [JavaGameService](https://github.com/cheliosx/JavaGameService)。
 
@@ -251,7 +321,7 @@ customSdk.api; // 当前平台实例（H5Api / WeChatGameApi / DouyinGameApi）
 - 登录与平台实现可脱离 Cocos 运行：`PlatformApi` 子类支持注入 `transport`、`storage`、`now`、`requestWechatCode` / `requestDouyinCode`、`showPasswordLogin`，`sim/sdk-verify.ts` 用本地假 JavaGameService 服务分别实例化 `H5Api` / `WeChatGameApi` / `DouyinGameApi` 完成验证。
 - **浏览器预览需要登录服开启 CORS**：Cocos 浏览器预览（`localhost:7456`）跨域请求登录服会被浏览器拦截，JavaGameService 的 `login-server` 目前未配置 CORS，需要在其 `LoginWebConfig` 增加 `WebMvcConfigurer#addCorsMappings` 放开 `/api/**`（仅联调环境，生产按实际 H5 域名收敛）；使用 Cocos 原生模拟器或小游戏真机不受此限制。
 
-### 6. 调试 Java 服务器（VS Code）
+### 7. 调试 Java 服务器（VS Code）
 
 根目录 `.vscode/` 已配置好 `server/`（JavaGameService）的调试入口（参考 `server/.vscode` 改写路径，`cwd` 统一指向 `${workspaceFolder}/server`）：
 
