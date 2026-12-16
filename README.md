@@ -317,9 +317,10 @@ customSdk.api; // 当前平台实例（H5Api / WeChatGameApi / DouyinGameApi）
 
 **测试环境说明**
 
+- **配置下发地址决定后续接口域名**：`/api/client/config` 返回的 `serverDomain` 会被 SDK 作为后续登录/签名接口的 baseUrl（`serverDomain` 为空时才回退起始地址 `bootstrapUrl`）。本地联调请把数据库 `t_client_config_rule` 默认规则的 `server_domain` 改为 `http://127.0.0.1:8081`（管理后台「客户端配置」页面或 SQL 均可；真机/局域网联调改为对应局域网地址），迁移脚本 `V4__client_config.sql` 中的 `https://game.example.com` 只是占位示例；修改后登录服实时生效，无需重启。
 - 账号密码界面支持登录与注册（注册要求账号 4-32 位字母/数字/下划线、密码 6-32 位），错误信息展示服务端返回的 `message`（如 `账号或密码错误`、`用户名已存在`、`尝试次数过多，请稍后再试`）。
 - 登录与平台实现可脱离 Cocos 运行：`PlatformApi` 子类支持注入 `transport`、`storage`、`now`、`requestWechatCode` / `requestDouyinCode`、`showPasswordLogin`，`sim/sdk-verify.ts` 用本地假 JavaGameService 服务分别实例化 `H5Api` / `WeChatGameApi` / `DouyinGameApi` 完成验证。
-- **浏览器预览需要登录服开启 CORS**：Cocos 浏览器预览（`localhost:7456`）跨域请求登录服会被浏览器拦截，JavaGameService 的 `login-server` 目前未配置 CORS，需要在其 `LoginWebConfig` 增加 `WebMvcConfigurer#addCorsMappings` 放开 `/api/**`（仅联调环境，生产按实际 H5 域名收敛）；使用 Cocos 原生模拟器或小游戏真机不受此限制。
+- **浏览器预览 CORS**：`login-server` 的 `LoginWebConfig` 与 `game-server` 的 `GameWebConfig` 已实现 `WebMvcConfigurer#addCorsMappings`，对 `/api/**` 放开跨域（预检 OPTIONS 返回 `Access-Control-Allow-Origin`），默认允许 `http://localhost:[*]`、`http://127.0.0.1:[*]` 与 `localhost/127.0.0.1:7456`（Cocos 浏览器预览）；可通过 `game.cors.allowed-origin-patterns` 配置项或环境变量收紧/扩展为正式 H5 域名。修改服务端配置后需重启对应服务（如重新 F5 启动 login-server）才能生效；使用 Cocos 原生模拟器或小游戏真机不受此限制。
 
 ### 7. 调试 Java 服务器（VS Code）
 
