@@ -2,106 +2,115 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "type": "java",
-      "name": "调试：登录服 LoginServer（8081）",
-      "request": "launch",
-      "mainClass": "com.chelios.game.login.LoginServerApplication",
-      "projectName": "login-server",
-      "cwd": "${workspaceFolder}/server",
-      "console": "internalConsole",
-      "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
+        "type": "java",
+        "name": "AdminServerApplication",
+        "request": "launch",
+        "mainClass": "com.chelios.game.admin.AdminServerApplication",
+        "projectName": "com.chelios.game-admin-server"
     },
     {
-      "type": "java",
-      "name": "调试：登录服 LoginServer（dev，允许 mock 登录）",
-      "request": "launch",
-      "mainClass": "com.chelios.game.login.LoginServerApplication",
-      "projectName": "login-server",
-      "args": ["--spring.profiles.active=dev"],
-      "cwd": "${workspaceFolder}/server",
-      "console": "internalConsole",
-      "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
+        "type": "java",
+        "name": "调试：登录服 LoginServer（8081）",
+        "request": "launch",
+        "mainClass": "com.chelios.game.login.LoginServerApplication",
+        "projectName": "login-server",
+        "cwd": "${workspaceFolder}/server",
+        "console": "internalConsole",
+        "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
     },
     {
-      "type": "java",
-      "name": "调试：游戏服 GameServer（8082）",
-      "request": "launch",
-      "mainClass": "com.chelios.game.gameserver.GameServerApplication",
-      "projectName": "game-server",
-      "cwd": "${workspaceFolder}/server",
-      "console": "internalConsole",
-      "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
+        "type": "java",
+        "name": "调试：登录服 LoginServer（dev，允许 mock 登录）",
+        "request": "launch",
+        "mainClass": "com.chelios.game.login.LoginServerApplication",
+        "projectName": "login-server",
+        "args": [
+            "--spring.profiles.active=dev"
+        ],
+        "cwd": "${workspaceFolder}/server",
+        "console": "internalConsole",
+        "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
     },
     {
-      "type": "java",
-      "name": "调试：推送服 PushServer（8083 / 8093）",
-      "request": "launch",
-      "mainClass": "com.chelios.game.pushserver.PushServerApplication",
-      "projectName": "push-server",
-      "cwd": "${workspaceFolder}/server",
-      "console": "internalConsole",
-      "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
+        "type": "java",
+        "name": "调试：游戏服 GameServer（8082）",
+        "request": "launch",
+        "mainClass": "com.chelios.game.gameserver.GameServerApplication",
+        "projectName": "game-server",
+        "cwd": "${workspaceFolder}/server",
+        "console": "internalConsole",
+        "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
     },
     {
-      "type": "java",
-      "name": "调试：后台 AdminServer（8084）",
-      "request": "launch",
-      "mainClass": "com.chelios.game.admin.AdminServerApplication",
-      "projectName": "admin-server",
-      "cwd": "${workspaceFolder}/server",
-      "console": "internalConsole",
-      "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
+        "type": "java",
+        "name": "调试：推送服 PushServer（8083 / 8093）",
+        "request": "launch",
+        "mainClass": "com.chelios.game.pushserver.PushServerApplication",
+        "projectName": "push-server",
+        "cwd": "${workspaceFolder}/server",
+        "console": "internalConsole",
+        "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
     },
     {
-      "type": "chrome",
-      "name": "调试：Admin Web（自动启动 Vite + Chrome）",
-      "request": "launch",
-      "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/server/admin-web",
-      "sourceMaps": true,
-      "userDataDir": "${workspaceFolder}/.vscode/.chrome-admin-web",
-      "preLaunchTask": "admin-web: vite dev",
-      "presentation": {
-        "group": "admin-web",
-        "order": 1
-      }
+        "type": "java",
+        "name": "调试：后台 AdminServer（8084）",
+        "request": "launch",
+        "mainClass": "com.chelios.game.admin.AdminServerApplication",
+        "projectName": "admin-server",
+        "cwd": "${workspaceFolder}/server",
+        "console": "internalConsole",
+        "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
     },
     {
-      "type": "chrome",
-      "name": "调试：Admin Web（Chrome，Vite 已手动启动）",
-      "request": "launch",
-      "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/server/admin-web",
-      "sourceMaps": true,
-      "userDataDir": "${workspaceFolder}/.vscode/.chrome-admin-web",
-      "presentation": {
-        "group": "admin-web",
-        "order": 2
-      }
+        "type": "chrome",
+        "name": "调试：Admin Web（自动启动 Vite + Chrome）",
+        "request": "launch",
+        "url": "http://localhost:5173",
+        "webRoot": "${workspaceFolder}/server/admin-web",
+        "sourceMaps": true,
+        "userDataDir": "${workspaceFolder}/.vscode/.chrome-admin-web",
+        "preLaunchTask": "admin-web: vite dev",
+        "presentation": {
+            "group": "admin-web",
+            "order": 1
+        }
     },
     {
-      "type": "msedge",
-      "name": "调试：Admin Web（Edge，Vite 已手动启动）",
-      "request": "launch",
-      "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/server/admin-web",
-      "sourceMaps": true,
-      "userDataDir": "${workspaceFolder}/.vscode/.edge-admin-web",
-      "presentation": {
-        "group": "admin-web",
-        "order": 3
-      }
+        "type": "chrome",
+        "name": "调试：Admin Web（Chrome，Vite 已手动启动）",
+        "request": "launch",
+        "url": "http://localhost:5173",
+        "webRoot": "${workspaceFolder}/server/admin-web",
+        "sourceMaps": true,
+        "userDataDir": "${workspaceFolder}/.vscode/.chrome-admin-web",
+        "presentation": {
+            "group": "admin-web",
+            "order": 2
+        }
     },
     {
-      "type": "java",
-      "name": "调试：当前打开的 Java 文件",
-      "request": "launch",
-      "mainClass": "${file}",
-      "cwd": "${workspaceFolder}/server",
-      "console": "internalConsole",
-      "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
+        "type": "msedge",
+        "name": "调试：Admin Web（Edge，Vite 已手动启动）",
+        "request": "launch",
+        "url": "http://localhost:5173",
+        "webRoot": "${workspaceFolder}/server/admin-web",
+        "sourceMaps": true,
+        "userDataDir": "${workspaceFolder}/.vscode/.edge-admin-web",
+        "presentation": {
+            "group": "admin-web",
+            "order": 3
+        }
+    },
+    {
+        "type": "java",
+        "name": "调试：当前打开的 Java 文件",
+        "request": "launch",
+        "mainClass": "${file}",
+        "cwd": "${workspaceFolder}/server",
+        "console": "internalConsole",
+        "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
     }
-  ],
+],
   "compounds": [
     {
       "name": "调试：一键启动全部服务（数据库已初始化）",

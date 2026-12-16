@@ -24,3 +24,4 @@ Thumbs.db
 # VS Code 调试浏览器缓存（Admin Web 调试配置生成）
 .vscode/.chrome-admin-web/
 .vscode/.edge-admin-web/
+/config/
