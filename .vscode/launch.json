@@ -3,17 +3,10 @@
   "configurations": [
     {
         "type": "java",
-        "name": "AdminServerApplication",
-        "request": "launch",
-        "mainClass": "com.chelios.game.admin.AdminServerApplication",
-        "projectName": "com.chelios.game-admin-server"
-    },
-    {
-        "type": "java",
         "name": "调试：登录服 LoginServer（8081）",
         "request": "launch",
         "mainClass": "com.chelios.game.login.LoginServerApplication",
-        "projectName": "login-server",
+        "projectName": "com.chelios.game-login-server",
         "cwd": "${workspaceFolder}/server",
         "console": "internalConsole",
         "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
@@ -23,7 +16,7 @@
         "name": "调试：登录服 LoginServer（dev，允许 mock 登录）",
         "request": "launch",
         "mainClass": "com.chelios.game.login.LoginServerApplication",
-        "projectName": "login-server",
+        "projectName": "com.chelios.game-login-server",
         "args": [
             "--spring.profiles.active=dev"
         ],
@@ -36,7 +29,7 @@
         "name": "调试：游戏服 GameServer（8082）",
         "request": "launch",
         "mainClass": "com.chelios.game.gameserver.GameServerApplication",
-        "projectName": "game-server",
+        "projectName": "com.chelios.game-game-server",
         "cwd": "${workspaceFolder}/server",
         "console": "internalConsole",
         "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
@@ -46,7 +39,7 @@
         "name": "调试：推送服 PushServer（8083 / 8093）",
         "request": "launch",
         "mainClass": "com.chelios.game.pushserver.PushServerApplication",
-        "projectName": "push-server",
+        "projectName": "com.chelios.game-push-server",
         "cwd": "${workspaceFolder}/server",
         "console": "internalConsole",
         "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
@@ -56,7 +49,7 @@
         "name": "调试：后台 AdminServer（8084）",
         "request": "launch",
         "mainClass": "com.chelios.game.admin.AdminServerApplication",
-        "projectName": "admin-server",
+        "projectName": "com.chelios.game-admin-server",
         "cwd": "${workspaceFolder}/server",
         "console": "internalConsole",
         "vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea"
