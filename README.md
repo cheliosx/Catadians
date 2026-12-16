@@ -262,7 +262,11 @@ customSdk.api; // 当前平台实例（H5Api / WeChatGameApi / DouyinGameApi）
 - `settings.json`：Maven 自动导入、UTF-8 控制台 `vmArgs`（防止 Windows 中文乱码）、PowerShell UTF-8 终端
 - `tasks.json`：`admin-web: vite dev`（`cwd` = `server/admin-web`）
 
-使用方式：用 VS Code 打开工程根目录 `e:/catstar`，安装 Extension Pack for Java，在「运行和调试」选择上述配置即可 F5 启动；`admin-web` 调试前需在 `server/admin-web` 执行 `npm install`。`server/pom.xml` 要求 JDK 21，本机 `JAVA_HOME` 已指向 Corretto 21。若 Java 扩展未自动识别 `server/` 下的 Maven 模块，在命令面板执行一次 `Java: Import Java Projects in Workspace`。
+使用方式：
+
+1. **推荐**：用 VS Code 打开根目录的 `catstar.code-workspace`（双根工作区：`catstar` + `server`，会自动导入 `server/` 下的 Maven 模块）；安装 Extension Pack for Java 后在「运行和调试」选择上述配置即可 F5 启动。
+2. 若直接打开 `e:/catstar` 单根目录，`server/` 位于子目录中，Java 扩展可能不会自动导入模块，点调试会提示 `The project 'login-server' is not a valid java project`；此时在命令面板执行一次 `Java: Import Java Projects in Workspace`（或改用上面的工作区文件打开）即可。
+3. `admin-web` 调试前需在 `server/admin-web` 执行 `npm install`。`server/pom.xml` 要求 JDK 21，本机 `JAVA_HOME` 已指向 Corretto 21。
 
 ---
 

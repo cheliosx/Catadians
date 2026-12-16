@@ -1,0 +1,36 @@
+{
+  "folders": [
+    {
+      "name": "catstar",
+      "path": "."
+    },
+    {
+      "name": "server",
+      "path": "server"
+    }
+  ],
+  "settings": {
+    // Java / Maven
+    "java.import.maven.enabled": true,
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.debug.settings.onBuildFailureProceed": false,
+    "java.debug.settings.showHex": false,
+    "java.debug.settings.vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8",
+    "java.debug.settings.console": "internalConsole",
+
+    // 编码与终端（UTF-8，避免 Windows 中文乱码）
+    "files.encoding": "utf8",
+    "terminal.integrated.profiles.windows": {
+      "PowerShell (UTF-8)": {
+        "source": "PowerShell",
+        "args": ["-NoExit", "-Command", "chcp 65001 > $null"]
+      }
+    },
+    "terminal.integrated.defaultProfile.windows": "PowerShell (UTF-8)"
+  },
+  "extensions": {
+    "recommendations": [
+      "vscjava.vscode-java-pack"
+    ]
+  }
+}
