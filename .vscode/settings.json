@@ -1,0 +1,26 @@
+{
+  // Maven 集成（自动识别 server/ 下的多模块 Maven 工程：game-common / login-server / ...）
+  "java.import.maven.enabled": true,
+  "java.configuration.updateBuildConfiguration": "automatic",
+
+  // 编码：源码与日志均为 UTF-8，避免中文乱码
+  "files.encoding": "utf8",
+
+  // 调试：编译失败不继续启动；变量显示不转十六进制
+  "java.debug.settings.onBuildFailureProceed": false,
+  "java.debug.settings.showHex": false,
+  // 关键：Windows 中文系统的控制台默认代码页是 936(GBK)，
+  // 必须显式指定 stdout/stderr 编码为 UTF-8，否则 System.out 输出的中文会变成乱码
+  "java.debug.settings.vmArgs": "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8",
+  // 调试输出统一走「调试控制台」，它按 UTF-8 解码，和上面的参数配套
+  "java.debug.settings.console": "internalConsole",
+
+  // 集成终端也切到 UTF-8 代码页（65001），避免在终端里跑 java/mvn 时中文乱码
+  "terminal.integrated.profiles.windows": {
+    "PowerShell (UTF-8)": {
+      "source": "PowerShell",
+      "args": ["-NoExit", "-Command", "chcp 65001 > $null"]
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell (UTF-8)"
+}

@@ -89,12 +89,16 @@ sim/                          纯 Node 仿真验证脚本（不依赖 Cocos）
 tools/
   ExcelToGame/                表格导出工具（git submodule）
   export-excel.mjs            一键导表：xlsx → JSON + TS → assets
+server/                       JavaGameService 服务端（git submodule：登录服/游戏服/推送服/运营后台/公共模块）
 表格管理/
   数值表/                     策划表格（*.xlsx）
     G_功能模块[function].xlsx  功能模块表（功能模块 / 主界面入口 / 功能预告）
     example[表格示例].xlsx     工具自带样例
 settings/                     Cocos Creator 3.8.7 工程设置（设计分辨率 750×1334 竖屏）
+.vscode/                      VS Code 调试配置（server Java 四服务 + 复合启动 + Admin Web，cwd 指向 server/）
 ```
+
+> `tools/ExcelToGame` 与 `server` 为 git submodule；新环境克隆仓库后执行 `git submodule update --init --recursive` 拉取子模块源码。`server` 为 [cheliosx/JavaGameService](https://github.com/cheliosx/JavaGameService)（登录服 8081 / 游戏服 8082 / 推送服 8083 / 运营后台 8084），启动与配置见 `server/README.md`。
 
 ---
 
@@ -246,6 +250,19 @@ customSdk.api; // 当前平台实例（H5Api / WeChatGameApi / DouyinGameApi）
 - 账号密码界面支持登录与注册（注册要求账号 4-32 位字母/数字/下划线、密码 6-32 位），错误信息展示服务端返回的 `message`（如 `账号或密码错误`、`用户名已存在`、`尝试次数过多，请稍后再试`）。
 - 登录与平台实现可脱离 Cocos 运行：`PlatformApi` 子类支持注入 `transport`、`storage`、`now`、`requestWechatCode` / `requestDouyinCode`、`showPasswordLogin`，`sim/sdk-verify.ts` 用本地假 JavaGameService 服务分别实例化 `H5Api` / `WeChatGameApi` / `DouyinGameApi` 完成验证。
 - **浏览器预览需要登录服开启 CORS**：Cocos 浏览器预览（`localhost:7456`）跨域请求登录服会被浏览器拦截，JavaGameService 的 `login-server` 目前未配置 CORS，需要在其 `LoginWebConfig` 增加 `WebMvcConfigurer#addCorsMappings` 放开 `/api/**`（仅联调环境，生产按实际 H5 域名收敛）；使用 Cocos 原生模拟器或小游戏真机不受此限制。
+
+### 6. 调试 Java 服务器（VS Code）
+
+根目录 `.vscode/` 已配置好 `server/`（JavaGameService）的调试入口（参考 `server/.vscode` 改写路径，`cwd` 统一指向 `${workspaceFolder}/server`）：
+
+- `launch.json`：
+  - 单独调试：登录服 LoginServer（8081，含 `dev` 允许 mock 登录）、游戏服 GameServer（8082）、推送服 PushServer（8083 / 8093）、后台 AdminServer（8084）、当前打开 Java 文件
+  - 复合：`调试：一键启动全部服务（数据库已初始化）`
+  - Admin Web：自动启动 Vite + Chrome / 手动 Vite 的 Chrome / Edge
+- `settings.json`：Maven 自动导入、UTF-8 控制台 `vmArgs`（防止 Windows 中文乱码）、PowerShell UTF-8 终端
+- `tasks.json`：`admin-web: vite dev`（`cwd` = `server/admin-web`）
+
+使用方式：用 VS Code 打开工程根目录 `e:/catstar`，安装 Extension Pack for Java，在「运行和调试」选择上述配置即可 F5 启动；`admin-web` 调试前需在 `server/admin-web` 执行 `npm install`。`server/pom.xml` 要求 JDK 21，本机 `JAVA_HOME` 已指向 Corretto 21。若 Java 扩展未自动识别 `server/` 下的 Maven 模块，在命令面板执行一次 `Java: Import Java Projects in Workspace`。
 
 ---
 
